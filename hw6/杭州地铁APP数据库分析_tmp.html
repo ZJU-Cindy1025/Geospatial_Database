@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>杭州地铁APP数据库分析.md</title>
+<meta http-equiv="Content-type" content="text/html;charset=UTF-8">
+
+<style>
+/*
+
+Arduino® Light Theme - Stefania Mellai <s.mellai@arduino.cc>
+
+*/
+
+.hljs {
+  display: block;
+  overflow-x: auto;
+  padding: 0.5em;
+  background: #FFFFFF;
+}
+
+.hljs,
+.hljs-subst {
+  color: #434f54;
+}
+
+.hljs-keyword,
+.hljs-attribute,
+.hljs-selector-tag,
+.hljs-doctag,
+.hljs-name {
+  color: #00979D;
+}
+
+.hljs-built_in,
+.hljs-literal,
+.hljs-bullet,
+.hljs-code,
+.hljs-addition {
+  color: #D35400;
+}
+
+.hljs-regexp,
+.hljs-symbol,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-link,
+.hljs-selector-attr,
+.hljs-selector-pseudo {
+  color: #00979D;
+}
+
+.hljs-type,
+.hljs-string,
+.hljs-selector-id,
+.hljs-selector-class,
+.hljs-quote,
+.hljs-template-tag,
+.hljs-deletion {
+  color: #005C5F;
+}
+
+.hljs-title,
+.hljs-section {
+  color: #880000;
+  font-weight: bold;
+}
+
+.hljs-comment {
+  color: rgba(149,165,166,.8);
+}
+
+.hljs-meta-keyword {
+  color: #728E00;
+}
+
+.hljs-meta {
+  color: #434f54;
+}
+
+.hljs-emphasis {
+  font-style: italic;
+}
+
+.hljs-strong {
+  font-weight: bold;
+}
+
+.hljs-function {
+  color: #728E00;
+}
+
+.hljs-number {
+  color: #8A7B52;  
+}
+
+</style>
+
+<style>
+@font-face{font-family:KaTeX_AMS;font-style:normal;font-weight:400;src:url(fonts/KaTeX_AMS-Regular.woff2) format("woff2"),url(fonts/KaTeX_AMS-Regular.woff) format("woff"),url(fonts/KaTeX_AMS-Regular.ttf) format("truetype")}@font-face{font-family:KaTeX_Caligraphic;font-style:normal;font-weight:700;src:url(fonts/KaTeX_Caligraphic-Bold.woff2) format("woff2"),url(fonts/KaTeX_Caligraphic-Bold.woff) format("woff"),url(fonts/KaTeX_Caligraphic-Bold.ttf) format("truetype")}@font-face{font-family:KaTeX_Caligraphic;font-style:normal;font-weight:400;src:url(fonts/KaTeX_Caligraphic-Regular.woff2) format("woff2"),url(fonts/KaTeX_Caligraphic-Regular.woff) format("woff"),url(fonts/KaTeX_Caligraphic-Regular.ttf) format("truetype")}@font-face{font-family:KaTeX_Fraktur;font-style:normal;font-weight:700;src:url(fonts/KaTeX_Fraktur-Bold.woff2) format("woff2"),url(fonts/KaTeX_Fraktur-Bold.woff) format("woff"),url(fonts/KaTeX_Fraktur-Bold.ttf) format("truetype")}@font-face{font-family:KaTeX_Fraktur;font-style:normal;font-weight:400;src:url(fonts/KaTeX_Fraktur-Regular.woff2) format("woff2"),url(fonts/KaTeX_Fraktur-Regular.woff) format("woff"),url(fonts/KaTeX_Fraktur-Regular.ttf) format("truetype")}@font-face{font-family:KaTeX_Main;font-style:normal;font-weight:700;src:url(fonts/KaTeX_Main-Bold.woff2) format("woff2"),url(fonts/KaTeX_Main-Bold.woff) format("woff"),url(fonts/KaTeX_Main-Bold.ttf) format("truetype")}@font-face{font-family:KaTeX_Main;font-style:italic;font-weight:700;src:url(fonts/KaTeX_Main-BoldItalic.woff2) format("woff2"),url(fonts/KaTeX_Main-BoldItalic.woff) format("woff"),url(fonts/KaTeX_Main-BoldItalic.ttf) format("truetype")}@font-face{font-family:KaTeX_Main;font-style:italic;font-weight:400;src:url(fonts/KaTeX_Main-Italic.woff2) format("woff2"),url(fonts/KaTeX_Main-Italic.woff) format("woff"),url(fonts/KaTeX_Main-Italic.ttf) format("truetype")}@font-face{font-family:KaTeX_Main;font-style:normal;font-weight:400;src:url(fonts/KaTeX_Main-Regular.woff2) format("woff2"),url(fonts/KaTeX_Main-Regular.woff) format("woff"),url(fonts/KaTeX_Main-Regular.ttf) format("truetype")}@font-face{font-family:KaTeX_Math;font-style:italic;font-weight:700;src:url(fonts/KaTeX_Math-BoldItalic.woff2) format("woff2"),url(fonts/KaTeX_Math-BoldItalic.woff) format("woff"),url(fonts/KaTeX_Math-BoldItalic.ttf) format("truetype")}@font-face{font-family:KaTeX_Math;font-style:italic;font-weight:400;src:url(fonts/KaTeX_Math-Italic.woff2) format("woff2"),url(fonts/KaTeX_Math-Italic.woff) format("woff"),url(fonts/KaTeX_Math-Italic.ttf) format("truetype")}@font-face{font-family:"KaTeX_SansSerif";font-style:normal;font-weight:700;src:url(fonts/KaTeX_SansSerif-Bold.woff2) format("woff2"),url(fonts/KaTeX_SansSerif-Bold.woff) format("woff"),url(fonts/KaTeX_SansSerif-Bold.ttf) format("truetype")}@font-face{font-family:"KaTeX_SansSerif";font-style:italic;font-weight:400;src:url(fonts/KaTeX_SansSerif-Italic.woff2) format("woff2"),url(fonts/KaTeX_SansSerif-Italic.woff) format("woff"),url(fonts/KaTeX_SansSerif-Italic.ttf) format("truetype")}@font-face{font-family:"KaTeX_SansSerif";font-style:normal;font-weight:400;src:url(fonts/KaTeX_SansSerif-Regular.woff2) format("woff2"),url(fonts/KaTeX_SansSerif-Regular.woff) format("woff"),url(fonts/KaTeX_SansSerif-Regular.ttf) format("truetype")}@font-face{font-family:KaTeX_Script;font-style:normal;font-weight:400;src:url(fonts/KaTeX_Script-Regular.woff2) format("woff2"),url(fonts/KaTeX_Script-Regular.woff) format("woff"),url(fonts/KaTeX_Script-Regular.ttf) format("truetype")}@font-face{font-family:KaTeX_Size1;font-style:normal;font-weight:400;src:url(fonts/KaTeX_Size1-Regular.woff2) format("woff2"),url(fonts/KaTeX_Size1-Regular.woff) format("woff"),url(fonts/KaTeX_Size1-Regular.ttf) format("truetype")}@font-face{font-family:KaTeX_Size2;font-style:normal;font-weight:400;src:url(fonts/KaTeX_Size2-Regular.woff2) format("woff2"),url(fonts/KaTeX_Size2-Regular.woff) format("woff"),url(fonts/KaTeX_Size2-Regular.ttf) format("truetype")}@font-face{font-family:KaTeX_Size3;font-style:normal;font-weight:400;src:url(fonts/KaTeX_Size3-Regular.woff2) format("woff2"),url(fonts/KaTeX_Size3-Regular.woff) format("woff"),url(fonts/KaTeX_Size3-Regular.ttf) format("truetype")}@font-face{font-family:KaTeX_Size4;font-style:normal;font-weight:400;src:url(fonts/KaTeX_Size4-Regular.woff2) format("woff2"),url(fonts/KaTeX_Size4-Regular.woff) format("woff"),url(fonts/KaTeX_Size4-Regular.ttf) format("truetype")}@font-face{font-family:KaTeX_Typewriter;font-style:normal;font-weight:400;src:url(fonts/KaTeX_Typewriter-Regular.woff2) format("woff2"),url(fonts/KaTeX_Typewriter-Regular.woff) format("woff"),url(fonts/KaTeX_Typewriter-Regular.ttf) format("truetype")}.katex{text-rendering:auto;font:normal 1.21em KaTeX_Main,Times New Roman,serif;line-height:1.2;text-indent:0}.katex *{-ms-high-contrast-adjust:none!important;border-color:currentColor}.katex .katex-version:after{content:"0.16.2"}.katex .katex-mathml{clip:rect(1px,1px,1px,1px);border:0;height:1px;overflow:hidden;padding:0;position:absolute;width:1px}.katex .katex-html>.newline{display:block}.katex .base{position:relative;white-space:nowrap;width:-webkit-min-content;width:-moz-min-content;width:min-content}.katex .base,.katex .strut{display:inline-block}.katex .textbf{font-weight:700}.katex .textit{font-style:italic}.katex .textrm{font-family:KaTeX_Main}.katex .textsf{font-family:KaTeX_SansSerif}.katex .texttt{font-family:KaTeX_Typewriter}.katex .mathnormal{font-family:KaTeX_Math;font-style:italic}.katex .mathit{font-family:KaTeX_Main;font-style:italic}.katex .mathrm{font-style:normal}.katex .mathbf{font-family:KaTeX_Main;font-weight:700}.katex .boldsymbol{font-family:KaTeX_Math;font-style:italic;font-weight:700}.katex .amsrm,.katex .mathbb,.katex .textbb{font-family:KaTeX_AMS}.katex .mathcal{font-family:KaTeX_Caligraphic}.katex .mathfrak,.katex .textfrak{font-family:KaTeX_Fraktur}.katex .mathtt{font-family:KaTeX_Typewriter}.katex .mathscr,.katex .textscr{font-family:KaTeX_Script}.katex .mathsf,.katex .textsf{font-family:KaTeX_SansSerif}.katex .mathboldsf,.katex .textboldsf{font-family:KaTeX_SansSerif;font-weight:700}.katex .mathitsf,.katex .textitsf{font-family:KaTeX_SansSerif;font-style:italic}.katex .mainrm{font-family:KaTeX_Main;font-style:normal}.katex .vlist-t{border-collapse:collapse;display:inline-table;table-layout:fixed}.katex .vlist-r{display:table-row}.katex .vlist{display:table-cell;position:relative;vertical-align:bottom}.katex .vlist>span{display:block;height:0;position:relative}.katex .vlist>span>span{display:inline-block}.katex .vlist>span>.pstrut{overflow:hidden;width:0}.katex .vlist-t2{margin-right:-2px}.katex .vlist-s{display:table-cell;font-size:1px;min-width:2px;vertical-align:bottom;width:2px}.katex .vbox{align-items:baseline;display:inline-flex;flex-direction:column}.katex .hbox{width:100%}.katex .hbox,.katex .thinbox{display:inline-flex;flex-direction:row}.katex .thinbox{max-width:0;width:0}.katex .msupsub{text-align:left}.katex .mfrac>span>span{text-align:center}.katex .mfrac .frac-line{border-bottom-style:solid;display:inline-block;width:100%}.katex .hdashline,.katex .hline,.katex .mfrac .frac-line,.katex .overline .overline-line,.katex .rule,.katex .underline .underline-line{min-height:1px}.katex .mspace{display:inline-block}.katex .clap,.katex .llap,.katex .rlap{position:relative;width:0}.katex .clap>.inner,.katex .llap>.inner,.katex .rlap>.inner{position:absolute}.katex .clap>.fix,.katex .llap>.fix,.katex .rlap>.fix{display:inline-block}.katex .llap>.inner{right:0}.katex .clap>.inner,.katex .rlap>.inner{left:0}.katex .clap>.inner>span{margin-left:-50%;margin-right:50%}.katex .rule{border:0 solid;display:inline-block;position:relative}.katex .hline,.katex .overline .overline-line,.katex .underline .underline-line{border-bottom-style:solid;display:inline-block;width:100%}.katex .hdashline{border-bottom-style:dashed;display:inline-block;width:100%}.katex .sqrt>.root{margin-left:.27777778em;margin-right:-.55555556em}.katex .fontsize-ensurer.reset-size1.size1,.katex .sizing.reset-size1.size1{font-size:1em}.katex .fontsize-ensurer.reset-size1.size2,.katex .sizing.reset-size1.size2{font-size:1.2em}.katex .fontsize-ensurer.reset-size1.size3,.katex .sizing.reset-size1.size3{font-size:1.4em}.katex .fontsize-ensurer.reset-size1.size4,.katex .sizing.reset-size1.size4{font-size:1.6em}.katex .fontsize-ensurer.reset-size1.size5,.katex .sizing.reset-size1.size5{font-size:1.8em}.katex .fontsize-ensurer.reset-size1.size6,.katex .sizing.reset-size1.size6{font-size:2em}.katex .fontsize-ensurer.reset-size1.size7,.katex .sizing.reset-size1.size7{font-size:2.4em}.katex .fontsize-ensurer.reset-size1.size8,.katex .sizing.reset-size1.size8{font-size:2.88em}.katex .fontsize-ensurer.reset-size1.size9,.katex .sizing.reset-size1.size9{font-size:3.456em}.katex .fontsize-ensurer.reset-size1.size10,.katex .sizing.reset-size1.size10{font-size:4.148em}.katex .fontsize-ensurer.reset-size1.size11,.katex .sizing.reset-size1.size11{font-size:4.976em}.katex .fontsize-ensurer.reset-size2.size1,.katex .sizing.reset-size2.size1{font-size:.83333333em}.katex .fontsize-ensurer.reset-size2.size2,.katex .sizing.reset-size2.size2{font-size:1em}.katex .fontsize-ensurer.reset-size2.size3,.katex .sizing.reset-size2.size3{font-size:1.16666667em}.katex .fontsize-ensurer.reset-size2.size4,.katex .sizing.reset-size2.size4{font-size:1.33333333em}.katex .fontsize-ensurer.reset-size2.size5,.katex .sizing.reset-size2.size5{font-size:1.5em}.katex .fontsize-ensurer.reset-size2.size6,.katex .sizing.reset-size2.size6{font-size:1.66666667em}.katex .fontsize-ensurer.reset-size2.size7,.katex .sizing.reset-size2.size7{font-size:2em}.katex .fontsize-ensurer.reset-size2.size8,.katex .sizing.reset-size2.size8{font-size:2.4em}.katex .fontsize-ensurer.reset-size2.size9,.katex .sizing.reset-size2.size9{font-size:2.88em}.katex .fontsize-ensurer.reset-size2.size10,.katex .sizing.reset-size2.size10{font-size:3.45666667em}.katex .fontsize-ensurer.reset-size2.size11,.katex .sizing.reset-size2.size11{font-size:4.14666667em}.katex .fontsize-ensurer.reset-size3.size1,.katex .sizing.reset-size3.size1{font-size:.71428571em}.katex .fontsize-ensurer.reset-size3.size2,.katex .sizing.reset-size3.size2{font-size:.85714286em}.katex .fontsize-ensurer.reset-size3.size3,.katex .sizing.reset-size3.size3{font-size:1em}.katex .fontsize-ensurer.reset-size3.size4,.katex .sizing.reset-size3.size4{font-size:1.14285714em}.katex .fontsize-ensurer.reset-size3.size5,.katex .sizing.reset-size3.size5{font-size:1.28571429em}.katex .fontsize-ensurer.reset-size3.size6,.katex .sizing.reset-size3.size6{font-size:1.42857143em}.katex .fontsize-ensurer.reset-size3.size7,.katex .sizing.reset-size3.size7{font-size:1.71428571em}.katex .fontsize-ensurer.reset-size3.size8,.katex .sizing.reset-size3.size8{font-size:2.05714286em}.katex .fontsize-ensurer.reset-size3.size9,.katex .sizing.reset-size3.size9{font-size:2.46857143em}.katex .fontsize-ensurer.reset-size3.size10,.katex .sizing.reset-size3.size10{font-size:2.96285714em}.katex .fontsize-ensurer.reset-size3.size11,.katex .sizing.reset-size3.size11{font-size:3.55428571em}.katex .fontsize-ensurer.reset-size4.size1,.katex .sizing.reset-size4.size1{font-size:.625em}.katex .fontsize-ensurer.reset-size4.size2,.katex .sizing.reset-size4.size2{font-size:.75em}.katex .fontsize-ensurer.reset-size4.size3,.katex .sizing.reset-size4.size3{font-size:.875em}.katex .fontsize-ensurer.reset-size4.size4,.katex .sizing.reset-size4.size4{font-size:1em}.katex .fontsize-ensurer.reset-size4.size5,.katex .sizing.reset-size4.size5{font-size:1.125em}.katex .fontsize-ensurer.reset-size4.size6,.katex .sizing.reset-size4.size6{font-size:1.25em}.katex .fontsize-ensurer.reset-size4.size7,.katex .sizing.reset-size4.size7{font-size:1.5em}.katex .fontsize-ensurer.reset-size4.size8,.katex .sizing.reset-size4.size8{font-size:1.8em}.katex .fontsize-ensurer.reset-size4.size9,.katex .sizing.reset-size4.size9{font-size:2.16em}.katex .fontsize-ensurer.reset-size4.size10,.katex .sizing.reset-size4.size10{font-size:2.5925em}.katex .fontsize-ensurer.reset-size4.size11,.katex .sizing.reset-size4.size11{font-size:3.11em}.katex .fontsize-ensurer.reset-size5.size1,.katex .sizing.reset-size5.size1{font-size:.55555556em}.katex .fontsize-ensurer.reset-size5.size2,.katex .sizing.reset-size5.size2{font-size:.66666667em}.katex .fontsize-ensurer.reset-size5.size3,.katex .sizing.reset-size5.size3{font-size:.77777778em}.katex .fontsize-ensurer.reset-size5.size4,.katex .sizing.reset-size5.size4{font-size:.88888889em}.katex .fontsize-ensurer.reset-size5.size5,.katex .sizing.reset-size5.size5{font-size:1em}.katex .fontsize-ensurer.reset-size5.size6,.katex .sizing.reset-size5.size6{font-size:1.11111111em}.katex .fontsize-ensurer.reset-size5.size7,.katex .sizing.reset-size5.size7{font-size:1.33333333em}.katex .fontsize-ensurer.reset-size5.size8,.katex .sizing.reset-size5.size8{font-size:1.6em}.katex .fontsize-ensurer.reset-size5.size9,.katex .sizing.reset-size5.size9{font-size:1.92em}.katex .fontsize-ensurer.reset-size5.size10,.katex .sizing.reset-size5.size10{font-size:2.30444444em}.katex .fontsize-ensurer.reset-size5.size11,.katex .sizing.reset-size5.size11{font-size:2.76444444em}.katex .fontsize-ensurer.reset-size6.size1,.katex .sizing.reset-size6.size1{font-size:.5em}.katex .fontsize-ensurer.reset-size6.size2,.katex .sizing.reset-size6.size2{font-size:.6em}.katex .fontsize-ensurer.reset-size6.size3,.katex .sizing.reset-size6.size3{font-size:.7em}.katex .fontsize-ensurer.reset-size6.size4,.katex .sizing.reset-size6.size4{font-size:.8em}.katex .fontsize-ensurer.reset-size6.size5,.katex .sizing.reset-size6.size5{font-size:.9em}.katex .fontsize-ensurer.reset-size6.size6,.katex .sizing.reset-size6.size6{font-size:1em}.katex .fontsize-ensurer.reset-size6.size7,.katex .sizing.reset-size6.size7{font-size:1.2em}.katex .fontsize-ensurer.reset-size6.size8,.katex .sizing.reset-size6.size8{font-size:1.44em}.katex .fontsize-ensurer.reset-size6.size9,.katex .sizing.reset-size6.size9{font-size:1.728em}.katex .fontsize-ensurer.reset-size6.size10,.katex .sizing.reset-size6.size10{font-size:2.074em}.katex .fontsize-ensurer.reset-size6.size11,.katex .sizing.reset-size6.size11{font-size:2.488em}.katex .fontsize-ensurer.reset-size7.size1,.katex .sizing.reset-size7.size1{font-size:.41666667em}.katex .fontsize-ensurer.reset-size7.size2,.katex .sizing.reset-size7.size2{font-size:.5em}.katex .fontsize-ensurer.reset-size7.size3,.katex .sizing.reset-size7.size3{font-size:.58333333em}.katex .fontsize-ensurer.reset-size7.size4,.katex .sizing.reset-size7.size4{font-size:.66666667em}.katex .fontsize-ensurer.reset-size7.size5,.katex .sizing.reset-size7.size5{font-size:.75em}.katex .fontsize-ensurer.reset-size7.size6,.katex .sizing.reset-size7.size6{font-size:.83333333em}.katex .fontsize-ensurer.reset-size7.size7,.katex .sizing.reset-size7.size7{font-size:1em}.katex .fontsize-ensurer.reset-size7.size8,.katex .sizing.reset-size7.size8{font-size:1.2em}.katex .fontsize-ensurer.reset-size7.size9,.katex .sizing.reset-size7.size9{font-size:1.44em}.katex .fontsize-ensurer.reset-size7.size10,.katex .sizing.reset-size7.size10{font-size:1.72833333em}.katex .fontsize-ensurer.reset-size7.size11,.katex .sizing.reset-size7.size11{font-size:2.07333333em}.katex .fontsize-ensurer.reset-size8.size1,.katex .sizing.reset-size8.size1{font-size:.34722222em}.katex .fontsize-ensurer.reset-size8.size2,.katex .sizing.reset-size8.size2{font-size:.41666667em}.katex .fontsize-ensurer.reset-size8.size3,.katex .sizing.reset-size8.size3{font-size:.48611111em}.katex .fontsize-ensurer.reset-size8.size4,.katex .sizing.reset-size8.size4{font-size:.55555556em}.katex .fontsize-ensurer.reset-size8.size5,.katex .sizing.reset-size8.size5{font-size:.625em}.katex .fontsize-ensurer.reset-size8.size6,.katex .sizing.reset-size8.size6{font-size:.69444444em}.katex .fontsize-ensurer.reset-size8.size7,.katex .sizing.reset-size8.size7{font-size:.83333333em}.katex .fontsize-ensurer.reset-size8.size8,.katex .sizing.reset-size8.size8{font-size:1em}.katex .fontsize-ensurer.reset-size8.size9,.katex .sizing.reset-size8.size9{font-size:1.2em}.katex .fontsize-ensurer.reset-size8.size10,.katex .sizing.reset-size8.size10{font-size:1.44027778em}.katex .fontsize-ensurer.reset-size8.size11,.katex .sizing.reset-size8.size11{font-size:1.72777778em}.katex .fontsize-ensurer.reset-size9.size1,.katex .sizing.reset-size9.size1{font-size:.28935185em}.katex .fontsize-ensurer.reset-size9.size2,.katex .sizing.reset-size9.size2{font-size:.34722222em}.katex .fontsize-ensurer.reset-size9.size3,.katex .sizing.reset-size9.size3{font-size:.40509259em}.katex .fontsize-ensurer.reset-size9.size4,.katex .sizing.reset-size9.size4{font-size:.46296296em}.katex .fontsize-ensurer.reset-size9.size5,.katex .sizing.reset-size9.size5{font-size:.52083333em}.katex .fontsize-ensurer.reset-size9.size6,.katex .sizing.reset-size9.size6{font-size:.5787037em}.katex .fontsize-ensurer.reset-size9.size7,.katex .sizing.reset-size9.size7{font-size:.69444444em}.katex .fontsize-ensurer.reset-size9.size8,.katex .sizing.reset-size9.size8{font-size:.83333333em}.katex .fontsize-ensurer.reset-size9.size9,.katex .sizing.reset-size9.size9{font-size:1em}.katex .fontsize-ensurer.reset-size9.size10,.katex .sizing.reset-size9.size10{font-size:1.20023148em}.katex .fontsize-ensurer.reset-size9.size11,.katex .sizing.reset-size9.size11{font-size:1.43981481em}.katex .fontsize-ensurer.reset-size10.size1,.katex .sizing.reset-size10.size1{font-size:.24108004em}.katex .fontsize-ensurer.reset-size10.size2,.katex .sizing.reset-size10.size2{font-size:.28929605em}.katex .fontsize-ensurer.reset-size10.size3,.katex .sizing.reset-size10.size3{font-size:.33751205em}.katex .fontsize-ensurer.reset-size10.size4,.katex .sizing.reset-size10.size4{font-size:.38572806em}.katex .fontsize-ensurer.reset-size10.size5,.katex .sizing.reset-size10.size5{font-size:.43394407em}.katex .fontsize-ensurer.reset-size10.size6,.katex .sizing.reset-size10.size6{font-size:.48216008em}.katex .fontsize-ensurer.reset-size10.size7,.katex .sizing.reset-size10.size7{font-size:.57859209em}.katex .fontsize-ensurer.reset-size10.size8,.katex .sizing.reset-size10.size8{font-size:.69431051em}.katex .fontsize-ensurer.reset-size10.size9,.katex .sizing.reset-size10.size9{font-size:.83317261em}.katex .fontsize-ensurer.reset-size10.size10,.katex .sizing.reset-size10.size10{font-size:1em}.katex .fontsize-ensurer.reset-size10.size11,.katex .sizing.reset-size10.size11{font-size:1.19961427em}.katex .fontsize-ensurer.reset-size11.size1,.katex .sizing.reset-size11.size1{font-size:.20096463em}.katex .fontsize-ensurer.reset-size11.size2,.katex .sizing.reset-size11.size2{font-size:.24115756em}.katex .fontsize-ensurer.reset-size11.size3,.katex .sizing.reset-size11.size3{font-size:.28135048em}.katex .fontsize-ensurer.reset-size11.size4,.katex .sizing.reset-size11.size4{font-size:.32154341em}.katex .fontsize-ensurer.reset-size11.size5,.katex .sizing.reset-size11.size5{font-size:.36173633em}.katex .fontsize-ensurer.reset-size11.size6,.katex .sizing.reset-size11.size6{font-size:.40192926em}.katex .fontsize-ensurer.reset-size11.size7,.katex .sizing.reset-size11.size7{font-size:.48231511em}.katex .fontsize-ensurer.reset-size11.size8,.katex .sizing.reset-size11.size8{font-size:.57877814em}.katex .fontsize-ensurer.reset-size11.size9,.katex .sizing.reset-size11.size9{font-size:.69453376em}.katex .fontsize-ensurer.reset-size11.size10,.katex .sizing.reset-size11.size10{font-size:.83360129em}.katex .fontsize-ensurer.reset-size11.size11,.katex .sizing.reset-size11.size11{font-size:1em}.katex .delimsizing.size1{font-family:KaTeX_Size1}.katex .delimsizing.size2{font-family:KaTeX_Size2}.katex .delimsizing.size3{font-family:KaTeX_Size3}.katex .delimsizing.size4{font-family:KaTeX_Size4}.katex .delimsizing.mult .delim-size1>span{font-family:KaTeX_Size1}.katex .delimsizing.mult .delim-size4>span{font-family:KaTeX_Size4}.katex .nulldelimiter{display:inline-block;width:.12em}.katex .delimcenter,.katex .op-symbol{position:relative}.katex .op-symbol.small-op{font-family:KaTeX_Size1}.katex .op-symbol.large-op{font-family:KaTeX_Size2}.katex .accent>.vlist-t,.katex .op-limits>.vlist-t{text-align:center}.katex .accent .accent-body{position:relative}.katex .accent .accent-body:not(.accent-full){width:0}.katex .overlay{display:block}.katex .mtable .vertical-separator{display:inline-block;min-width:1px}.katex .mtable .arraycolsep{display:inline-block}.katex .mtable .col-align-c>.vlist-t{text-align:center}.katex .mtable .col-align-l>.vlist-t{text-align:left}.katex .mtable .col-align-r>.vlist-t{text-align:right}.katex .svg-align{text-align:left}.katex svg{fill:currentColor;stroke:currentColor;fill-rule:nonzero;fill-opacity:1;stroke-width:1;stroke-linecap:butt;stroke-linejoin:miter;stroke-miterlimit:4;stroke-dasharray:none;stroke-dashoffset:0;stroke-opacity:1;display:block;height:inherit;position:absolute;width:100%}.katex svg path{stroke:none}.katex img{border-style:none;max-height:none;max-width:none;min-height:0;min-width:0}.katex .stretchy{display:block;overflow:hidden;position:relative;width:100%}.katex .stretchy:after,.katex .stretchy:before{content:""}.katex .hide-tail{overflow:hidden;position:relative;width:100%}.katex .halfarrow-left{left:0;overflow:hidden;position:absolute;width:50.2%}.katex .halfarrow-right{overflow:hidden;position:absolute;right:0;width:50.2%}.katex .brace-left{left:0;overflow:hidden;position:absolute;width:25.1%}.katex .brace-center{left:25%;overflow:hidden;position:absolute;width:50%}.katex .brace-right{overflow:hidden;position:absolute;right:0;width:25.1%}.katex .x-arrow-pad{padding:0 .5em}.katex .cd-arrow-pad{padding:0 .55556em 0 .27778em}.katex .mover,.katex .munder,.katex .x-arrow{text-align:center}.katex .boxpad{padding:0 .3em}.katex .fbox,.katex .fcolorbox{border:.04em solid;box-sizing:border-box}.katex .cancel-pad{padding:0 .2em}.katex .cancel-lap{margin-left:-.2em;margin-right:-.2em}.katex .sout{border-bottom-style:solid;border-bottom-width:.08em}.katex .angl{border-right:.049em solid;border-top:.049em solid;box-sizing:border-box;margin-right:.03889em}.katex .anglpad{padding:0 .03889em}.katex .eqn-num:before{content:"(" counter(katexEqnNo) ")";counter-increment:katexEqnNo}.katex .mml-eqn-num:before{content:"(" counter(mmlEqnNo) ")";counter-increment:mmlEqnNo}.katex .mtr-glue{width:50%}.katex .cd-vert-arrow{display:inline-block;position:relative}.katex .cd-label-left{display:inline-block;position:absolute;right:calc(50% + .3em);text-align:left}.katex .cd-label-right{display:inline-block;left:calc(50% + .3em);position:absolute;text-align:right}.katex-display{display:block;margin:1em 0;text-align:center}.katex-display>.katex{display:block;text-align:center;white-space:nowrap}.katex-display>.katex>.katex-html{display:block;position:relative}.katex-display>.katex>.katex-html>.tag{position:absolute;right:0}.katex-display.leqno>.katex>.katex-html>.tag{left:0;right:auto}.katex-display.fleqn>.katex{padding-left:2em;text-align:left}body{counter-reset:katexEqnNo mmlEqnNo}
+
+</style>
+
+<style>
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+body {
+	font-family:   "HelveticaNeue-Light", sans-serif, "宋体","Segoe WPC", "Segoe UI", "SFUIText-Light","Droid Sans Fallback";
+	font-size: 18px;
+	padding: 0 12px;
+	line-height: 1.6;
+	word-wrap: break-word;
+	color: #333333;
+}
+
+.content-wrapper{
+	max-width: 860px;
+    margin: 0 auto;
+    padding: 0 30px;
+}
+
+#code-csp-warning {
+	position: fixed;
+	top: 0;
+	right: 0;
+	color: white;
+	margin: 16px;
+	text-align: center;
+	font-size: 12px;
+	font-family: sans-serif;
+	background-color:#444444;
+	cursor: pointer;
+	padding: 6px;
+	box-shadow: 1px 1px 1px rgba(0,0,0,.25);
+}
+
+#code-csp-warning:hover {
+	text-decoration: none;
+	background-color:#007acc;
+	box-shadow: 2px 2px 2px rgba(0,0,0,.25);
+}
+
+
+body.scrollBeyondLastLine {
+	margin-bottom: calc(100vh - 22px);
+}
+
+body.showEditorSelection .code-line {
+	position: relative;
+}
+
+body.showEditorSelection .code-active-line:before,
+body.showEditorSelection .code-line:hover:before {
+	content: "";
+	display: block;
+	position: absolute;
+	top: 0;
+	left: -12px;
+	height: 100%;
+}
+
+body.showEditorSelection li.code-active-line:before,
+body.showEditorSelection li.code-line:hover:before {
+	left: -30px;
+}
+
+.vscode-light.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.15);
+}
+
+.vscode-light.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(0, 0, 0, 0.40);
+}
+
+.vscode-dark.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.4);
+}
+
+.vscode-dark.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 255, 255, 0.60);
+}
+
+.vscode-high-contrast.showEditorSelection .code-active-line:before {
+	border-left: 3px solid rgba(255, 160, 0, 0.7);
+}
+
+.vscode-high-contrast.showEditorSelection .code-line:hover:before {
+	border-left: 3px solid rgba(255, 160, 0, 1);
+}
+
+img {
+	max-width: 100%;
+	max-height: 100%;
+}
+
+a {
+	color: #4080D0;
+	text-decoration: none;
+}
+
+a:focus,
+input:focus,
+select:focus,
+textarea:focus {
+	outline: 1px solid -webkit-focus-ring-color;
+	outline-offset: -1px;
+}
+
+hr {
+	border: 0;
+	height: 2px;
+	border-bottom: 2px solid;
+}
+
+h1 {
+	padding-bottom: 0.3em;
+	line-height: 1.2;
+	border-bottom: 1px solid #eee;
+}
+
+
+h2{
+	padding-bottom: .3em;
+    font-size: 2em;
+    line-height: 1.225;
+    border-bottom: 1px solid #eee;
+}
+
+h3{
+	font-size: 1.75em;
+    line-height: 1.225;
+}
+
+h1, h2, h3 {
+	font-weight: bold;
+}
+
+h1 code,
+h2 code,
+h3 code,
+h4 code,
+h5 code,
+h6 code {
+	font-size: inherit;
+	line-height: auto;
+}
+
+a:hover {
+	color: #4080D0;
+	text-decoration: underline;
+}
+
+table {
+	border-collapse: collapse;
+}
+
+table > thead > tr > th {
+	text-align: left;
+	border-bottom: 1px solid;
+}
+
+table > thead > tr > th,
+table > thead > tr > td,
+table > tbody > tr > th,
+table > tbody > tr > td {
+	padding: 5px 10px;
+}
+
+table > tbody > tr + tr > td {
+	border-top: 1px solid;
+}
+
+blockquote {
+	margin: 0 7px 0 5px;
+	padding: 0 16px 0 10px;
+	border-left: 5px solid;
+}
+
+code {
+	font-family: Menlo, Monaco, Consolas, "Droid Sans Mono", "Courier New", monospace, "Droid Sans Fallback";
+	font-size: 14px;
+	line-height: 19px;
+}
+
+body.wordWrap pre {
+	white-space: pre-wrap;
+}
+
+.mac code {
+	font-size: 12px;
+	line-height: 18px;
+}
+
+pre:not(.hljs),
+pre.hljs code > div {
+	padding: 16px;
+	border-radius: 3px;
+	overflow: auto;
+}
+
+/** Theming */
+
+.vscode-light,
+.vscode-light pre code {
+	color: rgb(30, 30, 30);
+}
+
+.vscode-dark,
+.vscode-dark pre code {
+	color: #DDD;
+}
+
+.vscode-high-contrast,
+.vscode-high-contrast pre code {
+	color: white;
+}
+
+.vscode-light code {
+	color: #A31515;
+}
+
+.vscode-dark code {
+	color: #D7BA7D;
+}
+
+.vscode-light pre:not(.hljs),
+.vscode-light code > div {
+	background-color: rgba(220, 220, 220, 0.4);
+}
+
+.vscode-dark pre:not(.hljs),
+.vscode-dark code > div {
+	background-color: rgba(10, 10, 10, 0.4);
+}
+
+.vscode-high-contrast pre:not(.hljs),
+.vscode-high-contrast code > div {
+	background-color: rgb(0, 0, 0);
+}
+
+.vscode-high-contrast h1 {
+	border-color: rgb(0, 0, 0);
+}
+
+.vscode-light table > thead > tr > th {
+	border-color: rgba(0, 0, 0, 0.69);
+}
+
+.vscode-dark table > thead > tr > th {
+	border-color: rgba(255, 255, 255, 0.69);
+}
+
+.vscode-light h1,
+.vscode-light hr,
+.vscode-light table > tbody > tr + tr > td {
+	border-color: rgba(0, 0, 0, 0.18);
+}
+
+.vscode-dark h1,
+.vscode-dark hr,
+.vscode-dark table > tbody > tr + tr > td {
+	border-color: rgba(255, 255, 255, 0.18);
+}
+
+.vscode-light blockquote,
+.vscode-dark blockquote {
+	background: rgba(127, 127, 127, 0.1);
+	border-color: rgba(0, 122, 204, 0.5);
+}
+
+.vscode-high-contrast blockquote {
+	background: transparent;
+	border-color: #fff;
+}
+</style>
+
+<style>
+pre {
+	background-color: #f8f8f8;
+	border: 1px solid #cccccc;
+	border-radius: 3px;
+	overflow-x: auto;
+	white-space: pre-wrap;
+	overflow-wrap: break-word;
+}
+
+pre:not(.hljs) {
+	padding: 23px;
+	line-height: 19px;
+}
+
+blockquote {
+	background: rgba(127, 127, 127, 0.1);
+	border-color: rgba(0, 122, 204, 0.5);
+}
+
+.emoji {
+	height: 1.4em;
+}
+
+/* for inline code */
+:not(pre):not(.hljs) > code {
+	color: #C9AE75; /* Change the old color so it seems less like an error */
+	font-size: inherit;
+}
+
+/* Page Break : use <div class="page"/> to insert page break
+-------------------------------------------------------- */
+.page {
+	page-break-after: always;
+}
+
+.table-of-contents li{
+	list-style-type: initial;
+}
+</style>
+
+</head>
+<body>
+    <div class="content-wrapper">
+        <nav class="table-of-contents"><ol><li><a href="#%E6%9D%AD%E5%B7%9E%E5%9C%B0%E9%93%81app%E6%95%B0%E6%8D%AE%E5%BA%93%E5%88%86%E6%9E%90">杭州地铁APP数据库分析</a><ol><li><a href="#%E4%B8%80%E3%80%81%E9%9C%80%E6%B1%82%E5%88%86%E6%9E%90">一、需求分析</a><ol><li><a href="#1.1-%E5%B8%82%E5%9C%BA%E5%88%86%E6%9E%90">1.1 市场分析</a></li><li><a href="#1.2-%E7%94%A8%E6%88%B7%E9%9C%80%E6%B1%82%E5%88%86%E6%9E%90">1.2 用户需求分析</a><ol><li><a href="#%E8%BD%A6%E7%AB%99%E6%9F%A5%E8%AF%A2">车站查询</a></li><li><a href="#%E8%B7%AF%E7%BA%BF%E6%9F%A5%E8%AF%A2">路线查询</a></li><li><a href="#%E5%88%97%E8%BD%A6%E6%9F%A5%E8%AF%A2">列车查询</a></li><li><a href="#%E4%B9%98%E8%BD%A6%E8%AE%B0%E5%BD%95">乘车记录</a></li></ol></li><li><a href="#1.3-%E8%BF%9B%E9%98%B6%E9%9C%80%E6%B1%82%E5%88%86%E6%9E%90">1.3 进阶需求分析</a><ol><li><a href="#%E6%9C%AB%E7%8F%AD%E8%BD%A6%E6%8D%A2%E4%B9%98%E6%94%BB%E7%95%A5%E6%9F%A5%E8%AF%A2">末班车换乘攻略查询</a></li><li><a href="#%E6%9C%80%E7%9F%AD%E6%97%B6%E9%97%B4%E4%B9%98%E5%9D%90%E6%96%B9%E6%A1%88%E6%9F%A5%E8%AF%A2">最短时间乘坐方案查询</a></li></ol></li></ol></li><li><a href="#%E4%BA%8C%E3%80%81%E6%A6%82%E5%BF%B5%E8%AE%BE%E8%AE%A1">二、概念设计</a><ol><li><a href="#2.1-%E5%AE%9E%E4%BD%93%E9%9B%86%E7%B1%BB%E5%9E%8B">2.1 实体集类型</a></li><li><a href="#2.2-%E8%81%94%E7%B3%BB%E5%88%86%E6%9E%90">2.2 联系分析</a></li><li><a href="#2.3-e-r%E5%9B%BE">2.3 E-R图</a></li></ol></li><li><a href="#%E4%B8%89%E3%80%81%E9%80%BB%E8%BE%91%E8%AE%BE%E8%AE%A1">三、逻辑设计</a><ol><li><a href="#3.1-%E5%85%B3%E7%B3%BB%E8%BD%AC%E6%8D%A2%E5%92%8C%E5%AE%9E%E4%BD%93%E7%A1%AE%E8%AE%A4">3.1 关系转换和实体确认</a></li><li><a href="#3.2-bcnf%E6%A3%80%E6%9F%A5%E5%92%8C%E5%85%B3%E7%B3%BB%E8%A1%A8%E5%BB%BA%E7%AB%8B">3.2 BCNF检查和关系表建立</a></li></ol></li><li><a href="#%E5%9B%9B%E3%80%81%E7%89%A9%E7%90%86%E8%AE%BE%E8%AE%A1">四、物理设计</a><ol><li><a href="#4.1-%E6%80%A7%E8%83%BD%E8%A6%81%E6%B1%82">4.1 性能要求</a></li><li><a href="#4.2-%E7%B4%A2%E5%BC%95">4.2 索引</a></li><li><a href="#4.3-%E8%A7%86%E5%9B%BE">4.3 视图</a></li><li><a href="#4.4-%E8%A7%A6%E5%8F%91%E5%99%A8">4.4 触发器</a></li><li><a href="#4.5-%E4%BD%BF%E7%94%A8%E6%9D%83%E9%99%90">4.5 使用权限</a></li></ol></li><li><a href="#%E4%BA%94%E3%80%81%E6%95%B0%E6%8D%AE%E5%BA%93%E5%AE%9E%E6%96%BD">五、数据库实施</a><ol><li><a href="#5.1-%E5%85%B3%E7%B3%BB%E5%88%9B%E5%BB%BA">5.1 关系创建</a></li><li><a href="#5.2-%E8%A7%86%E5%9B%BE%E5%88%9B%E5%BB%BA">5.2 视图创建</a><ol><li><a href="#%E7%94%A8%E6%88%B7%E8%A7%86%E5%9B%BE">用户视图</a></li><li><a href="#%E8%A1%8C%E8%BD%A6%E8%B0%83%E5%BA%A6%E5%91%98%E8%A7%86%E5%9B%BE">行车调度员视图</a></li><li><a href="#%E5%AE%A2%E6%9C%8D%E4%B8%AD%E5%BF%83%E5%B7%A5%E4%BD%9C%E4%BA%BA%E5%91%98%E8%A7%86%E5%9B%BE">客服中心工作人员视图</a></li></ol></li><li><a href="#5.3-%E7%B4%A2%E5%BC%95%E5%88%9B%E5%BB%BA">5.3 索引创建</a></li><li><a href="#5.4-%E7%94%A8%E6%88%B7%E6%8E%88%E6%9D%83">5.4 用户授权</a></li><li><a href="#5.5-%E6%95%B0%E6%8D%AE%E5%BA%93%E5%BA%94%E7%94%A8">5.5 数据库应用</a><ol><li><a href="#%E7%BA%BF%E8%B7%AF%E6%9F%A5%E8%AF%A2">线路查询</a></li><li><a href="#%E8%BD%A6%E7%AB%99%E8%AE%BE%E6%96%BD%E6%9F%A5%E8%AF%A2">车站设施查询</a></li><li><a href="#%E9%A6%96%E6%9C%AB%E7%8F%AD%E8%BD%A6%E6%9F%A5%E8%AF%A2">首末班车查询</a></li><li><a href="#%E5%88%97%E8%BD%A6%E5%88%B0%E7%AB%99%E6%97%B6%E9%97%B4%E6%9F%A5%E8%AF%A2">列车到站时间查询</a></li><li><a href="#%E7%94%A8%E6%88%B7%E4%B9%98%E8%BD%A6%E8%AE%B0%E5%BD%95%E6%9F%A5%E8%AF%A2">用户乘车记录查询</a></li><li><a href="#%E7%94%A8%E6%88%B7%E4%BF%A1%E6%81%AF%E6%8F%92%E5%85%A5%E3%80%81%E5%88%A0%E9%99%A4%E3%80%81%E6%9F%A5%E8%AF%A2">用户信息插入、删除、查询</a></li></ol></li></ol></li><li><a href="#%E5%85%AD%E3%80%81%E9%99%84%E5%BD%95">六、附录</a><ol><li><a href="#%E5%B0%8F%E7%BB%84%E5%90%88%E4%BD%9C%E4%BF%A1%E6%81%AF">小组合作信息</a></li></ol></li></ol></li></ol></nav><h1 id="%E6%9D%AD%E5%B7%9E%E5%9C%B0%E9%93%81app%E6%95%B0%E6%8D%AE%E5%BA%93%E5%88%86%E6%9E%90" tabindex="-1">杭州地铁APP数据库分析</h1>
+<h2 id="%E4%B8%80%E3%80%81%E9%9C%80%E6%B1%82%E5%88%86%E6%9E%90" tabindex="-1">一、需求分析</h2>
+<h3 id="1.1-%E5%B8%82%E5%9C%BA%E5%88%86%E6%9E%90" tabindex="-1">1.1 市场分析</h3>
+<p>随着杭州市基础设施建设的不断发展，乘坐地铁出行已经成为杭州市民的主要出行方式之一。虽然说高德地图等软件能在地铁的乘坐方案上提供导航指引，但其目前暂时没有与市民卡绑定的刷卡进出站等功能；而常规的杭州市民卡、支付宝等APP虽然能实现刷卡或刷二维码进出站的功能，但其对于地铁线路的查询和导航等却存在一定欠缺。而且，乘客对于车站出入口、卫生间等设施也有一定的查询需求。这时候就需要有一个专业化的、完善的地铁APP来提供较为方便的查询服务。</p>
+<h3 id="1.2-%E7%94%A8%E6%88%B7%E9%9C%80%E6%B1%82%E5%88%86%E6%9E%90" tabindex="-1">1.2 用户需求分析</h3>
+<h4 id="%E8%BD%A6%E7%AB%99%E6%9F%A5%E8%AF%A2" tabindex="-1">车站查询</h4>
+<p><strong>查询类型</strong></p>
+<p>查询车站的卫生间、出入口等配套设施</p>
+<p>查询车站周边的标志性建筑等地理事物</p>
+<p><strong>数据存储</strong></p>
+<p>车站信息表：存储车站的StationID，名称，途经线路LineID，地理位置Point，内部结构（最基础的Text，或者Text+Image）。访问权限：所有人可访问，仅管理员可编辑（线路开通、站点设施调整等）。</p>
+<p>换乘站信息表：存储车站对应两条线路的的FromStationID，ToStationID，途经两条线路的LineID。访问权限：用户不可访问，仅管理员可编辑。</p>
+<p>线路信息表：存储线路的LineID，线路名称Name，线路几何形状geometry（Line）。访问权限：用户仅可访问，仅管理员可编辑。</p>
+<p>杭州地铁的车站编码规范（Stationid规范）：每条线路设置上行顺序和下行顺序，按照下行顺序，起点站从1开始编号，主线比支线优先编号。例如虾龙圩站是2号线下行第27站，故StationID为0227</p>
+<p><strong>数据与需求的关系</strong></p>
+<p>车站信息表为用户提供了查询车站途经线路、车站内部设施分布、车站周边情况等功能。线路信息表将线路的几何形态体现于地图上，直观地体现线路走向。换乘站信息表将两个同名但属于不同线路的Station联系起来，供后续查询使用。</p>
+<h4 id="%E8%B7%AF%E7%BA%BF%E6%9F%A5%E8%AF%A2" tabindex="-1">路线查询</h4>
+<p><strong>查询类型</strong></p>
+<p>最少时间乘坐方案查询</p>
+<p>最少换乘乘坐方案查询</p>
+<p>最短距离乘坐方案查询（票价查询使用的是最短距离）</p>
+<p>最少途经站点乘坐方案查询</p>
+<p>查询列车的首末班车时间</p>
+<p><strong>注：从高德地图和目前杭州地铁APP的实际情况来看，最少时间乘坐方案实际上就是最少途径站点乘坐方案。这种算法有一定道理，但存在一个问题就是换乘站的等待时间。对于一次换乘而言，等待一班车时间的多少往往会导致总时间发生差异。而由于不同列车行车间隔并不相同，这种等待时间并不稳定。这些将在扩展需求中仔细分析。</strong></p>
+<p><strong>数据存储</strong></p>
+<p>车站最短距离表：构建一个数据表，存储每两个车站之间的最短距离。因为两个车站的最短距离是固定的，在地铁修建完成后就可以确认。与此同时地铁受到地下线路走位的影响，不一定就严格按照路网铺设，故无法精确计算得到，只能预先存储。访问权限：用户仅可通过其得到票价，仅管理员可编辑（线路开通、站点设施调整等）。</p>
+<p>相邻站点行车时间表：存储<strong>相邻</strong>两个站点的StationID1，StationID2，以及列车的运行时间。访问权限：仅管理员可编辑，用户不可查询。</p>
+<p>首末班车时间表：对于每个车站，增加首末班车时间属性。访问权限：用户仅可查询，管理员可编辑。</p>
+<p><strong>数据与需求的关系</strong></p>
+<p>通过车站表、线路表、换乘站表可得到最少换乘乘坐方案和最少站点乘坐方案，通过车站最短距离表可以得到任意两个车站的最短距离从而得到票价，通过首末班车时间表可以得到首末班车时间。</p>
+<h4 id="%E5%88%97%E8%BD%A6%E6%9F%A5%E8%AF%A2" tabindex="-1">列车查询</h4>
+<p><strong>查询类型</strong></p>
+<p>进行失物招领查询</p>
+<p>进行列车到站时间查询</p>
+<p><strong>数据存储</strong></p>
+<p>列车信息表：对于每一列车，存储其线路号LineID，列车的TrainID，列车型号Type，出厂日期Date，目前所在位置站点StationID。对于每一节车厢，也可存储其CID。</p>
+<p>杭州地铁对于车厢CID的定义规范：前两位为线路，例如2号线是02，后两位是列车序号，例如12，最后两位是车厢号，对于6A、6B、6AH类型的车是01-06。TrainID取前四位。</p>
+<p><strong>数据与需求的关系</strong></p>
+<p>通过列车信息表和相邻站点行车时间表，可以查询列车还有多久进站；根据用户记录的车厢编号，可以查询掉落在铁轨上的遗失物。</p>
+<h4 id="%E4%B9%98%E8%BD%A6%E8%AE%B0%E5%BD%95" tabindex="-1">乘车记录</h4>
+<p><strong>查询类型</strong></p>
+<p>查询用户某次乘车的进站站点、出站站点、进站时间、出站时间、票价。</p>
+<p><strong>数据存储</strong></p>
+<p>用户数据表：用户身份证号，姓名，手机号，市民卡号，市民卡余额</p>
+<p>乘车记录数据表：用户ID，进站的站点，出站的站点，进站的时间，出站的时间，本次乘坐的费用</p>
+<p><strong>数据与需求的关系</strong></p>
+<p>通过用户数据表可以存储用户的个人信息，以供乘车时核验；通过乘车记录数据表可以记录用户的某次乘车行为，也可以供用户进行检查。</p>
+<h3 id="1.3-%E8%BF%9B%E9%98%B6%E9%9C%80%E6%B1%82%E5%88%86%E6%9E%90" tabindex="-1">1.3 进阶需求分析</h3>
+<h4 id="%E6%9C%AB%E7%8F%AD%E8%BD%A6%E6%8D%A2%E4%B9%98%E6%94%BB%E7%95%A5%E6%9F%A5%E8%AF%A2" tabindex="-1">末班车换乘攻略查询</h4>
+<p>末班车换乘相比常规换乘，需要注意部分换乘站点可能会错过末班车的问题，一定要返回一种不会错过末班车的换乘方案。此查询可通过末班车时间表、站点表、换乘站表、相邻站点列车行驶时间表等实现。</p>
+<h4 id="%E6%9C%80%E7%9F%AD%E6%97%B6%E9%97%B4%E4%B9%98%E5%9D%90%E6%96%B9%E6%A1%88%E6%9F%A5%E8%AF%A2" tabindex="-1">最短时间乘坐方案查询</h4>
+<p>前面提到了，高德地图和杭州地铁APP上的最短时间乘坐方案查询实际上就是最少站点乘坐方案查询。因此要实现真正的最短时间乘坐方案查询，需要考虑从起点出发，<strong>查询到达换乘站的时候该换乘站的目标换乘线路列车到站时间</strong>。这就是换乘站需要等待的时间。再把这些时间和通过查询相邻两站行车时间并相加得到的乘车时间求和，就是真正需要的全程所花时间。但这种时间算法十分复杂，因为需要考虑的因素实在太多。可能对于用户而言意义不大，因为等算法返回结果，列车的位置已经发生较大变化。</p>
+<h2 id="%E4%BA%8C%E3%80%81%E6%A6%82%E5%BF%B5%E8%AE%BE%E8%AE%A1" tabindex="-1">二、概念设计</h2>
+<h3 id="2.1-%E5%AE%9E%E4%BD%93%E9%9B%86%E7%B1%BB%E5%9E%8B" tabindex="-1">2.1 实体集类型</h3>
+<p><strong>车站实体（Station）</strong></p>
+<p>实体属性是：ID，Name，Location，Facility（车站内部设施），UpFirstTime（上行首班车），UpLastTime（上行末班车），DownFirstTime（下行首班车），DownLastTime（下行末班车）；空间属性是Location；几何类型是Point</p>
+<p><strong>线路实体（Line）</strong></p>
+<p>实体属性是：ID，Name，geom；空间属性是geom ，几何类型是MultiLineString</p>
+<p><strong>用户实体（Passenger）</strong></p>
+<p>实体属性是：ID，Name，Telephone，Citizen_cardID（身份证号），Balance。无空间属性</p>
+<p><strong>乘车记录实体（Trip）</strong></p>
+<p>实体属性是：ID，PassengerID，EnterStation，ExStation，EnterTime，ExTime，cost；外码是PassengerID（Passenger:ID），EnterStation（STATION:ID），ExStation（STATION:ID）无空间属性</p>
+<p><strong>列车实体（Train）</strong></p>
+<p>实体属性是：ID，Type（车型，例如AH），Date（出厂日期）；无空间属性</p>
+<p><strong>车站联系实体（Link）</strong></p>
+<p>实体属性是：FromStation，ToStation，Distance（两个相邻站点的距离），Time（列车行驶相邻站点需要的时间），主码是（FromStation，ToStation），外码是FromStation（STATION:ID），ToStation（STATION:ID）无空间属性</p>
+<p><strong>列车到站实体（Arrive）</strong></p>
+<p>实体属性是：ArriveTime，TrainID，Direction，外码是TrainID（Train:ID）</p>
+<h3 id="2.2-%E8%81%94%E7%B3%BB%E5%88%86%E6%9E%90" tabindex="-1">2.2 联系分析</h3>
+<p><strong>CONSIST</strong></p>
+<p>LINK和LINE实体之间存在CONSIST联系，联系类型是N:1</p>
+<p><strong>BELONGTO</strong></p>
+<p>LINE和TRAIN实体之间存在BELONGTO联系，联系类型是1:N</p>
+<p><strong>PASSBY</strong></p>
+<p>TRIP和STATION实体之间存在PASSBY联系，联系类型是M:N</p>
+<p><strong>TAKEOF</strong></p>
+<p>TRIP和TRAIN实体之间存在TAKEOF联系，联系类型是M:N</p>
+<p><strong>NEWTRIP</strong></p>
+<p>PASSENGER和TRIP实体之间存在NEWTRIP联系，联系类型是1:N</p>
+<p><strong>TOSTAION</strong></p>
+<p>ARRIVE和STATION实体之间存在TOSATION联系，联系类型是1:1</p>
+<h3 id="2.3-e-r%E5%9B%BE" tabindex="-1">2.3 E-R图</h3>
+<html><head></head><body><img src="file:///d:/English_Only/Geospatial_Database/hw6/ER.png">
+</body></html><h2 id="%E4%B8%89%E3%80%81%E9%80%BB%E8%BE%91%E8%AE%BE%E8%AE%A1" tabindex="-1">三、逻辑设计</h2>
+<h3 id="3.1-%E5%85%B3%E7%B3%BB%E8%BD%AC%E6%8D%A2%E5%92%8C%E5%AE%9E%E4%BD%93%E7%A1%AE%E8%AE%A4" tabindex="-1">3.1 关系转换和实体确认</h3>
+<p><strong>CONSIST</strong></p>
+<p>CONSIST关系与N端，即LINK关系合并，得到LINK关系</p>
+<p><strong>BELONGTO</strong></p>
+<p>BELONGTO关系与N端，即TRAIN关系合并，为TRAIN增加一个属性为LineID，作为外码关联LINE，依赖于LINE:ID</p>
+<p><strong>PASSBY</strong></p>
+<p>由于一趟乘车记录，设置进出站站点之后会有多种乘坐模式，故PASSBY关系是不确定的，具体经过哪几个站点无法确认，将其舍去</p>
+<p><strong>TAKEOF</strong></p>
+<p>由于一趟乘车记录，设置进出站站点之后会有多种乘坐模式，故TAKEOF关系难以关联TRIP和TRAIN，将其舍去</p>
+<p><strong>NEWTRIP</strong></p>
+<p>NEWTRIP关系与N端，即TRIP关系合并，作为TRIP的一趟记录，以ID区分</p>
+<p><strong>TOSTAION</strong></p>
+<p>TOSTATION关系与N端，即ARRIVE关系合并，为其添加一个新属性STATIONID，作为外码关联STATION，依赖STATION:ID</p>
+<h3 id="3.2-bcnf%E6%A3%80%E6%9F%A5%E5%92%8C%E5%85%B3%E7%B3%BB%E8%A1%A8%E5%BB%BA%E7%AB%8B" tabindex="-1">3.2 BCNF检查和关系表建立</h3>
+<p><strong>车站关系表</strong></p>
+<p>关系为Station(ID, StationName, Facility, geom, UpFirstTime, UpLastTime, DownFirstTime, DownLastTime)</p>
+<p>函数依赖为</p>
+<p>ID-&gt;(StationName, Facility, geom, UpFirstTime, UpLastTime, DownFirstTime, DownLastTime)</p>
+<p>StationName-&gt;(ID, Facility, geom, UpFirstTime, UpLastTime, DownFirstTime, DownLastTime)</p>
+<p>geom-&gt;(ID, StationName, Facility, UpFirstTime, UpLastTime, DownFirstTime, DownLastTime)</p>
+<p>以上函数依赖均符合BCNF，故车站实体为Station(ID, StationName, Facility, geom, UpFirstTime, UpLastTime, DownFirstTime, DownLastTime)，主码为ID</p>
+<p><strong>线路关系表</strong></p>
+<p>关系为Line(ID, LineName, geom)</p>
+<p>函数依赖为</p>
+<p>ID-&gt;(LineName, geom)</p>
+<p>geom-&gt;(ID, LineName)</p>
+<p>以上函数依赖均符合BCNF，故线路实体为Line(ID, LineName, geom)，主码为ID</p>
+<p><strong>用户关系表</strong></p>
+<p>关系为Passenger(ID, PassName, Telephone, Citizen_cardID, Balance)</p>
+<p>函数依赖为</p>
+<p>ID-&gt;(PassName, Telephone, Citizen_cardID, Balance)</p>
+<p>Citizen_cardID-&gt;(ID, PassName, Telephone, Balance)</p>
+<p>Telephone-&gt;(ID, PassName, Citizen_cardID, Balance)</p>
+<p>以上函数依赖均符合BCNF，故用户实体为Passenger(ID, PassName, Telephone, Citizen_cardID, Balance)，主码为ID</p>
+<p><strong>乘车记录关系表</strong></p>
+<p>关系为Trip(ID, PassengerID, EnterStation, ExStation, EnterTime, ExTime, Cost)</p>
+<p>函数依赖为</p>
+<p>ID-&gt;(PassengerID, EnterStation, ExStation, EnterTime, ExTime, Cost)</p>
+<p>(PassengerID, EnterStation, ExStation, EnterTime, ExTime)-&gt;(Cost, ID)（考虑超时需要支付最高费用，以及市民卡折扣等因素）</p>
+<p>以上函数依赖均符合BCNF，故用户实体为Trip(ID, PassengerID, EnterStation, ExStation, EnterTime, ExTime, Cost)，主码为ID，外码为PassengerID（Passenger:ID），EnterStation（Station:ID），ExStation（Station:ID）</p>
+<p><strong>列车关系表</strong></p>
+<p>关系为Train(ID, TrainType, lineID, date)</p>
+<p>函数依赖为</p>
+<p>ID-&gt;(TrainType, lineID, date)</p>
+<p>以上函数依赖均符合BCNF，故线路实体为Train(ID, TrainType, lineID, date)，主码为ID，外码为LineID（Line:ID)</p>
+<p><strong>车站联系关系表</strong></p>
+<p>关系为Link(FromStation, ToStation, LineID, Distance, TimeCost)</p>
+<p>函数依赖为</p>
+<p>(FromStation, ToStation)-&gt;(lineID, Distance, TimeCost)</p>
+<p>上述依赖均符合BC范式，故关系R为(FromStation, ToStation, lineID, Distance, TimeCost) ，主码为 (FromStation, ToStation)，外码为FromStation（Station:ID），ToStation（Station:ID），lineID（Line:ID）</p>
+<p><strong>列车到站关系表</strong></p>
+<p>关系为Arrive(ArriveTime, TrainID, StationID, Direction)</p>
+<p>函数依赖为</p>
+<p>(TrainID, ArriveTime)-&gt;(StationID, Direction)</p>
+<p>(StationID, ArriveTime, Direction)-&gt;TrainID</p>
+<p>上述依赖均符合BC范式，故关系R为Arrive(ArriveTime, TrainID, StationID, Direction)，主码为(TrainID, ArriveTime) ，外码为TrainID（Train:ID），StationID（Station:ID）</p>
+<h2 id="%E5%9B%9B%E3%80%81%E7%89%A9%E7%90%86%E8%AE%BE%E8%AE%A1" tabindex="-1">四、物理设计</h2>
+<h3 id="4.1-%E6%80%A7%E8%83%BD%E8%A6%81%E6%B1%82" tabindex="-1">4.1 性能要求</h3>
+<p>在早晚高峰时期，地铁客流量巨大，用户乘车记录表的频繁插入和更新可能会导致出错。可以采取设定一些事务的方式确定用户乘车记录插入的操作顺序，保证逻辑合理数据库的更新可以获得正确的结果。与此同时，优化用户乘车记录数据库的索引，加快查找速度</p>
+<p>对于最重要的线路查询，为了加快查询速度，可以优化线路表、相邻站点连接表等数据表的索引。同时为了方便用户进行对比，在完成单次查找之后，使用缓存暂存本次查找结果，以便用户在不同方案间反复对比的时候能够快速得到查询结果</p>
+<p>由于列车时刻基本上是以秒为单位的，因此对于行车调度来说，在早晚高峰期数据表的更新一定要及时</p>
+<h3 id="4.2-%E7%B4%A2%E5%BC%95" tabindex="-1">4.2 索引</h3>
+<p>车站实体：一般用户通过车站名称和位置访问较多，故对Name、Location属性设置索引</p>
+<p>线路实体：用户通过线路名称查询较多，故对Name属性设置索引</p>
+<p>用户实体：用户需要通过ID或姓名访问个人信息，同时经常会查询和修改余额，故对ID，Name，Balance属性设置索引</p>
+<p>乘车记录实体：用户通过自己的ID查询乘车记录，对票价的查询较多，故对PassengerID和Cost设置索引</p>
+<p>列车实体：对该实体的查询和更新极少，故没必要设置索引</p>
+<p>车站联系实体：本实体用来作线路规划较多，故对FromStation,ToStation,Distance,Time,LineID均设置索引</p>
+<p>列车到站实体：管理员常通过列车查询其运行状况，故对TrainID设置索引</p>
+<h3 id="4.3-%E8%A7%86%E5%9B%BE" tabindex="-1">4.3 视图</h3>
+<p><strong>用户视图</strong></p>
+<p>用户可以看到自身的乘车记录和余额、身份证号等个人信息，但不能看到别人的有关信息</p>
+<p>用户可以看到线路图、车站的设施情况和周边环境，可以查询票价和乘坐方案，可以得知列车到站时间，但原则上不能获得列车信息等内部细节信息</p>
+<p><strong>行车调度管理员视图</strong></p>
+<p>行车调度管理员可以看到所有用户的进出站站点和时间以便进行列车调度，但不能看到用户的余额、身份证号等个人信息</p>
+<p>行车调度管理员可以看到全线网站点、线路情况和列车到站时间和列车信息</p>
+<p><strong>客服中心工作人员视图</strong></p>
+<p>客服中心工作人员可以查看所有用户的余额、身份证号、余额等个人信息</p>
+<p>客服中心工作人员可以看到线路图、车站的设施情况和周边环境，可以查询票价和乘坐方案，可以得知列车到站时间，但原则上不能获得列车信息等内部细节信息</p>
+<h3 id="4.4-%E8%A7%A6%E5%8F%91%E5%99%A8" tabindex="-1">4.4 触发器</h3>
+<p><strong>提醒触发器</strong></p>
+<p>当用户账户余额少于一定额度时，提醒用户充值</p>
+<p>当用户使用查询功能时距离末班车发车时间少于一定限度时，提醒用户不要错过末班车</p>
+<p>特殊时期如有部分站点停运，提醒用户特别注意</p>
+<p><strong>删除触发器</strong></p>
+<p>当一个用户注销时，自动删除数据表中所有与该用户有关的数据</p>
+<p><strong>更新触发器</strong></p>
+<p>每天清除30天前的列车到站记录实体所有数据，避免列车到站记录数据表过大</p>
+<p>当线网因为新线开通、站点停运等有调整时，及时更新线网中的站点数据</p>
+<h3 id="4.5-%E4%BD%BF%E7%94%A8%E6%9D%83%E9%99%90" tabindex="-1">4.5 使用权限</h3>
+<p><strong>用户</strong></p>
+<p>用户可以查看对应视图中提供的内容，同时<strong>以乘车、充值等方式</strong>更新自己个人的数据</p>
+<p><strong>行车调度管理员</strong></p>
+<p>行车调度管理员可以查看对应视图中提供的内容，同时由于客流限流、站点停运等需求，行车调度管理员可以修改站点图、站点连接图、线路图中的部分内容</p>
+<p><strong>客服中心工作人员</strong></p>
+<p>客服中心工作人员可以查看对应视图中提供的内容，同时根据用户需求，可以<strong>直接修改</strong>乘车记录表和个人信息表中有误的数据</p>
+<h2 id="%E4%BA%94%E3%80%81%E6%95%B0%E6%8D%AE%E5%BA%93%E5%AE%9E%E6%96%BD" tabindex="-1">五、数据库实施</h2>
+<h3 id="5.1-%E5%85%B3%E7%B3%BB%E5%88%9B%E5%BB%BA" tabindex="-1">5.1 关系创建</h3>
+<p><strong>车站实体</strong></p>
+<pre class='hljs'><code><div><span class="hljs-keyword">Drop</span> <span class="hljs-keyword">table</span> if <span class="hljs-keyword">exists</span> Station;
+<span class="hljs-keyword">create</span> <span class="hljs-keyword">table</span> Station (
+	ID <span class="hljs-type">integer</span> <span class="hljs-keyword">primary</span> key,
+	StationName <span class="hljs-type">varchar</span>,
+	Facility <span class="hljs-type">varchar</span>,
+	geom geometry(POINT,<span class="hljs-number">4326</span>),
+	UpFirstTime <span class="hljs-type">time</span>,
+	UpLastTime <span class="hljs-type">time</span>,
+	DownFirstTime <span class="hljs-type">time</span>,
+	DownLastTime <span class="hljs-type">time</span>
+);
+</div></code></pre>
+<p><strong>线路实体</strong></p>
+<pre class='hljs'><code><div><span class="hljs-keyword">Drop</span> <span class="hljs-keyword">table</span> if <span class="hljs-keyword">exists</span> Line;
+<span class="hljs-keyword">create</span> <span class="hljs-keyword">table</span> Line(
+	ID <span class="hljs-type">integer</span> <span class="hljs-keyword">primary</span> key,
+	LineName <span class="hljs-type">varchar</span>,
+	geom geometry(MultiLineString, <span class="hljs-number">4326</span>)
+);
+</div></code></pre>
+<p><strong>用户实体</strong></p>
+<pre class='hljs'><code><div><span class="hljs-keyword">Drop</span> <span class="hljs-keyword">table</span> if <span class="hljs-keyword">exists</span> Passenger;
+<span class="hljs-keyword">create</span> <span class="hljs-keyword">table</span> Passenger(
+	ID <span class="hljs-type">integer</span> <span class="hljs-keyword">primary</span> key;
+	PassName <span class="hljs-type">varchar</span>,
+	Telephone <span class="hljs-type">varchar</span>,
+	Citizen_cardID <span class="hljs-type">varchar</span>,
+	Balance <span class="hljs-type">numeric</span>
+);
+</div></code></pre>
+<p><strong>乘车记录实体</strong></p>
+<pre class='hljs'><code><div><span class="hljs-keyword">Drop</span> <span class="hljs-keyword">table</span> if <span class="hljs-keyword">exists</span> Trip;
+<span class="hljs-keyword">create</span> <span class="hljs-keyword">table</span> Trip(
+	ID <span class="hljs-type">integer</span> <span class="hljs-keyword">primary</span> key,
+	<span class="hljs-keyword">foreign</span> key PassengerID <span class="hljs-keyword">references</span> Passenger(ID),
+	<span class="hljs-keyword">foreign</span> key EnterStation <span class="hljs-keyword">references</span> Station(ID),
+	<span class="hljs-keyword">foreign</span> key ExStation <span class="hljs-keyword">references</span> Station(ID),
+	Entertime <span class="hljs-type">timestamp</span>,
+	ExTime <span class="hljs-type">timestamp</span>,
+	cost <span class="hljs-type">numeric</span>
+);
+</div></code></pre>
+<p><strong>列车实体</strong></p>
+<pre class='hljs'><code><div><span class="hljs-keyword">Drop</span> <span class="hljs-keyword">table</span> if <span class="hljs-keyword">exists</span> Train;
+<span class="hljs-keyword">create</span> <span class="hljs-keyword">table</span> Train(
+	ID <span class="hljs-type">integer</span> <span class="hljs-keyword">primary</span> key,
+	TrainType <span class="hljs-type">varchar</span>,
+	<span class="hljs-keyword">foreign</span> key lineID <span class="hljs-keyword">references</span> Line(ID),
+	OutDate <span class="hljs-type">date</span> 
+);
+</div></code></pre>
+<p><strong>车站联系实体</strong></p>
+<pre class='hljs'><code><div><span class="hljs-keyword">Drop</span> <span class="hljs-keyword">table</span> if <span class="hljs-keyword">exists</span> Link;
+<span class="hljs-keyword">create</span> <span class="hljs-keyword">table</span> Link(
+	<span class="hljs-keyword">foreign</span> key FromStation <span class="hljs-keyword">references</span> Station(ID),
+	<span class="hljs-keyword">foreign</span> key ToStation <span class="hljs-keyword">references</span> Station(ID),
+	<span class="hljs-keyword">foreign</span> key lineID <span class="hljs-keyword">references</span> Line(ID),
+	Distance <span class="hljs-type">numeric</span>,
+	TimeCost <span class="hljs-type">numeric</span>
+);
+</div></code></pre>
+<p><strong>列车到站实体</strong></p>
+<pre class='hljs'><code><div><span class="hljs-keyword">Drop</span> <span class="hljs-keyword">table</span> if <span class="hljs-keyword">exists</span> Arrive;
+<span class="hljs-keyword">create</span> <span class="hljs-keyword">table</span> Arrive(
+	ArriveTime <span class="hljs-type">timestamp</span>,
+	<span class="hljs-keyword">foreign</span> key TrainID <span class="hljs-keyword">references</span> Train(ID),
+	<span class="hljs-keyword">foreign</span> key StationID <span class="hljs-keyword">references</span> Station(ID),
+	Direction <span class="hljs-type">varchar</span>
+);
+</div></code></pre>
+<h3 id="5.2-%E8%A7%86%E5%9B%BE%E5%88%9B%E5%BB%BA" tabindex="-1">5.2 视图创建</h3>
+<h4 id="%E7%94%A8%E6%88%B7%E8%A7%86%E5%9B%BE" tabindex="-1">用户视图</h4>
+<p><strong>用户个人信息视图</strong></p>
+<pre class='hljs'><code><div><span class="hljs-keyword">create</span> <span class="hljs-keyword">view</span> User_Info
+<span class="hljs-keyword">as</span>
+<span class="hljs-keyword">select</span> PassName,Telephone,Balance
+<span class="hljs-keyword">from</span> Passenger
+<span class="hljs-keyword">where</span> ID<span class="hljs-operator">=</span><span class="hljs-number">123456</span>
+</div></code></pre>
+<p><strong>用户线路查询视图</strong></p>
+<pre class='hljs'><code><div><span class="hljs-keyword">create</span> <span class="hljs-keyword">view</span> user_station
+<span class="hljs-keyword">as</span>
+<span class="hljs-keyword">select</span> Station,Facility,geom
+<span class="hljs-keyword">from</span> station;
+
+<span class="hljs-keyword">create</span> <span class="hljs-keyword">view</span> user_line
+<span class="hljs-keyword">as</span>
+<span class="hljs-keyword">select</span> LineName,geom
+<span class="hljs-keyword">from</span> Line;
+</div></code></pre>
+<p><strong>用户首末班车查询视图</strong></p>
+<pre class='hljs'><code><div><span class="hljs-keyword">create</span> <span class="hljs-keyword">view</span> train_time
+<span class="hljs-keyword">as</span>
+<span class="hljs-keyword">select</span> UpFirstTime,UpLastTime,DownFirstTime,DownLastTime
+<span class="hljs-keyword">from</span> Station
+<span class="hljs-keyword">where</span> StationName<span class="hljs-operator">=</span><span class="hljs-string">&#x27;浙大紫金港&#x27;</span>;
+</div></code></pre>
+<h4 id="%E8%A1%8C%E8%BD%A6%E8%B0%83%E5%BA%A6%E5%91%98%E8%A7%86%E5%9B%BE" tabindex="-1">行车调度员视图</h4>
+<pre class='hljs'><code><div><span class="hljs-keyword">create</span> <span class="hljs-keyword">view</span> Crowd_Num
+<span class="hljs-keyword">as</span>
+<span class="hljs-keyword">select</span> <span class="hljs-built_in">count</span>(<span class="hljs-operator">*</span>) <span class="hljs-keyword">from</span> Trip
+<span class="hljs-keyword">where</span> Entertime<span class="hljs-operator">&gt;</span><span class="hljs-number">17</span>:<span class="hljs-number">00</span> <span class="hljs-keyword">and</span> Entertime<span class="hljs-operator">&lt;</span><span class="hljs-number">17</span>:<span class="hljs-number">30</span>;
+
+<span class="hljs-keyword">create</span> <span class="hljs-keyword">view</span> Train_Info
+<span class="hljs-keyword">as</span>
+<span class="hljs-keyword">select</span> <span class="hljs-operator">*</span> <span class="hljs-keyword">from</span> Arrive
+<span class="hljs-keyword">where</span> StationID<span class="hljs-operator">=</span>(<span class="hljs-keyword">select</span> ID <span class="hljs-keyword">from</span> Station <span class="hljs-keyword">where</span> StationName<span class="hljs-operator">=</span><span class="hljs-string">&#x27;火车东站&#x27;</span>);
+</div></code></pre>
+<h4 id="%E5%AE%A2%E6%9C%8D%E4%B8%AD%E5%BF%83%E5%B7%A5%E4%BD%9C%E4%BA%BA%E5%91%98%E8%A7%86%E5%9B%BE" tabindex="-1">客服中心工作人员视图</h4>
+<pre class='hljs'><code><div><span class="hljs-keyword">create</span> <span class="hljs-keyword">view</span> User_table
+<span class="hljs-keyword">as</span>
+<span class="hljs-keyword">select</span> <span class="hljs-operator">*</span> <span class="hljs-keyword">from</span> Passenger;
+
+<span class="hljs-keyword">create</span> <span class="hljs-keyword">view</span> Trip_table
+<span class="hljs-keyword">as</span>
+<span class="hljs-keyword">select</span> <span class="hljs-operator">*</span> <span class="hljs-keyword">from</span> Trip;
+</div></code></pre>
+<h3 id="5.3-%E7%B4%A2%E5%BC%95%E5%88%9B%E5%BB%BA" tabindex="-1">5.3 索引创建</h3>
+<p><strong>示例：车站索引</strong></p>
+<pre class='hljs'><code><div><span class="hljs-keyword">Drop</span> index if <span class="hljs-keyword">exists</span> Nameindex;
+<span class="hljs-keyword">create</span> index Nameindex <span class="hljs-keyword">on</span> Station(StationName);
+</div></code></pre>
+<h3 id="5.4-%E7%94%A8%E6%88%B7%E6%8E%88%E6%9D%83" tabindex="-1">5.4 用户授权</h3>
+<p><strong>示例：将插入删除用户信息表权限赋予客服中心工作人员甲</strong></p>
+<pre class='hljs'><code><div><span class="hljs-keyword">Grant</span> <span class="hljs-keyword">insert</span>,<span class="hljs-keyword">delete</span> <span class="hljs-keyword">on</span> Passenger
+<span class="hljs-keyword">To</span> <span class="hljs-string">&#x27;甲&#x27;</span>
+</div></code></pre>
+<h3 id="5.5-%E6%95%B0%E6%8D%AE%E5%BA%93%E5%BA%94%E7%94%A8" tabindex="-1">5.5 数据库应用</h3>
+<h4 id="%E7%BA%BF%E8%B7%AF%E6%9F%A5%E8%AF%A2" tabindex="-1">线路查询</h4>
+<p><strong>最少站点查询</strong></p>
+<pre class='hljs'><code><div><span class="hljs-keyword">select</span> id gid,name,geom <span class="hljs-keyword">from</span>(
+<span class="hljs-keyword">with</span> <span class="hljs-keyword">recursive</span> X(node,count,path,<span class="hljs-keyword">cycle</span>) <span class="hljs-keyword">as</span> (
+ <span class="hljs-keyword">select</span> id,<span class="hljs-number">0</span>,<span class="hljs-keyword">array</span>[id],<span class="hljs-literal">false</span> <span class="hljs-keyword">from</span> station <span class="hljs-keyword">where</span> name<span class="hljs-operator">=</span><span class="hljs-string">&#x27;虾龙圩&#x27;</span>
+	<span class="hljs-keyword">union</span>
+ <span class="hljs-keyword">select</span> tostation,count<span class="hljs-operator">+</span><span class="hljs-number">1</span>,path<span class="hljs-operator">||</span>tostation,tostation<span class="hljs-operator">=</span><span class="hljs-keyword">any</span>(path)
+	<span class="hljs-keyword">from</span> link,X
+	<span class="hljs-keyword">where</span> fromstation<span class="hljs-operator">=</span>X.node <span class="hljs-keyword">and</span> <span class="hljs-keyword">not</span> <span class="hljs-keyword">cycle</span> <span class="hljs-keyword">and</span> count<span class="hljs-operator">&lt;</span><span class="hljs-number">30</span>
+) 
+<span class="hljs-keyword">select</span> <span class="hljs-operator">*</span><span class="hljs-keyword">from</span> X <span class="hljs-keyword">where</span> node<span class="hljs-operator">=</span>(<span class="hljs-keyword">select</span> id <span class="hljs-keyword">from</span> station <span class="hljs-keyword">where</span> name<span class="hljs-operator">=</span><span class="hljs-string">&#x27;凤起路&#x27;</span>) <span class="hljs-keyword">order</span> <span class="hljs-keyword">by</span> count limit <span class="hljs-number">1</span>
+)re,station
+<span class="hljs-keyword">where</span> id<span class="hljs-operator">=</span><span class="hljs-keyword">any</span>(path);
+</div></code></pre>
+<p><strong>最少换乘查询</strong></p>
+<pre class='hljs'><code><div><span class="hljs-keyword">select</span> id gid,name,geom <span class="hljs-keyword">from</span>(
+<span class="hljs-keyword">select</span> path,lineid1,links,depth,<span class="hljs-built_in">count</span>(<span class="hljs-operator">*</span>) <span class="hljs-keyword">from</span>(
+<span class="hljs-keyword">WITH</span> <span class="hljs-keyword">recursive</span> R(node,depth,path,lineid1,links,circle) <span class="hljs-keyword">as</span> (
+       <span class="hljs-keyword">select</span> id, <span class="hljs-number">0</span>, <span class="hljs-keyword">array</span>[id], <span class="hljs-keyword">array</span>[]::<span class="hljs-type">integer</span>[], <span class="hljs-keyword">array</span>[]::<span class="hljs-type">integer</span>[],<span class="hljs-literal">false</span> 
+        <span class="hljs-keyword">from</span> STATION <span class="hljs-keyword">where</span> name <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;火车东站&#x27;</span>
+     <span class="hljs-keyword">UNION</span>
+       <span class="hljs-keyword">select</span> toStation,depth <span class="hljs-operator">+</span> <span class="hljs-number">1</span>,path <span class="hljs-operator">||</span> toStation,lineid1 <span class="hljs-operator">||</span> lineID,links<span class="hljs-operator">||</span>id,toStation <span class="hljs-operator">=</span> <span class="hljs-keyword">any</span>(path) 
+       <span class="hljs-keyword">from</span> LINK, R 
+       <span class="hljs-keyword">where</span> fromStation <span class="hljs-operator">=</span> node <span class="hljs-keyword">and</span> <span class="hljs-keyword">not</span> circle <span class="hljs-keyword">and</span> depth <span class="hljs-operator">&lt;</span> <span class="hljs-number">30</span>
+)
+<span class="hljs-keyword">select</span> depth,path,lineid1,links <span class="hljs-keyword">from</span> R <span class="hljs-keyword">where</span> node <span class="hljs-operator">=</span> (<span class="hljs-keyword">select</span> id <span class="hljs-keyword">from</span> STATION <span class="hljs-keyword">where</span> name <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;浙大紫金港&#x27;</span>) <span class="hljs-keyword">order</span> <span class="hljs-keyword">by</span> depth) re,line 
+<span class="hljs-keyword">where</span> line.id <span class="hljs-operator">=</span><span class="hljs-keyword">any</span>(lineid1) <span class="hljs-keyword">group</span> <span class="hljs-keyword">by</span> path,lineid1,links,depth <span class="hljs-keyword">order</span> <span class="hljs-keyword">by</span> count,depth limit <span class="hljs-number">1</span>) t,station <span class="hljs-keyword">where</span> id<span class="hljs-operator">=</span><span class="hljs-keyword">any</span>(path);
+</div></code></pre>
+<p><strong>最少路程查询</strong></p>
+<pre class='hljs'><code><div><span class="hljs-keyword">SELECT</span> seq, node, edge, cost <span class="hljs-keyword">FROM</span> pgr_Dijkstra(
+  <span class="hljs-string">&#x27;select  id, fromstation as source, tostation as target, distance as cost from AIRPORT_LINK&#x27;</span>,
+  (<span class="hljs-keyword">select</span> id <span class="hljs-keyword">from</span> station <span class="hljs-keyword">where</span> name <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;三坝&#x27;</span>), 
+    (<span class="hljs-keyword">select</span> id <span class="hljs-keyword">from</span> station <span class="hljs-keyword">where</span> name <span class="hljs-operator">=</span> <span class="hljs-string">&#x27;凤起路&#x27;</span>), <span class="hljs-literal">true</span>);
+</div></code></pre>
+<h4 id="%E8%BD%A6%E7%AB%99%E8%AE%BE%E6%96%BD%E6%9F%A5%E8%AF%A2" tabindex="-1">车站设施查询</h4>
+<pre class='hljs'><code><div><span class="hljs-keyword">select</span> facility <span class="hljs-keyword">from</span> station <span class="hljs-keyword">where</span> name<span class="hljs-operator">=</span><span class="hljs-string">&#x27;虾龙圩&#x27;</span>;
+</div></code></pre>
+<h4 id="%E9%A6%96%E6%9C%AB%E7%8F%AD%E8%BD%A6%E6%9F%A5%E8%AF%A2" tabindex="-1">首末班车查询</h4>
+<pre class='hljs'><code><div><span class="hljs-keyword">select</span> UpFirstTime <span class="hljs-keyword">from</span> station <span class="hljs-keyword">where</span> name<span class="hljs-operator">=</span><span class="hljs-string">&#x27;虾龙圩&#x27;</span>;
+<span class="hljs-keyword">select</span> UpLastTime <span class="hljs-keyword">from</span> station <span class="hljs-keyword">where</span> name<span class="hljs-operator">=</span><span class="hljs-string">&#x27;虾龙圩&#x27;</span>;
+<span class="hljs-keyword">select</span> DownFirstTime <span class="hljs-keyword">from</span> station <span class="hljs-keyword">where</span> name<span class="hljs-operator">=</span><span class="hljs-string">&#x27;虾龙圩&#x27;</span>;
+<span class="hljs-keyword">select</span> DownLastTime <span class="hljs-keyword">from</span> station <span class="hljs-keyword">where</span> name<span class="hljs-operator">=</span><span class="hljs-string">&#x27;虾龙圩&#x27;</span>;
+</div></code></pre>
+<h4 id="%E5%88%97%E8%BD%A6%E5%88%B0%E7%AB%99%E6%97%B6%E9%97%B4%E6%9F%A5%E8%AF%A2" tabindex="-1">列车到站时间查询</h4>
+<pre class='hljs'><code><div><span class="hljs-keyword">SELECT</span> (ArriveTime<span class="hljs-operator">-</span>(<span class="hljs-keyword">select</span> <span class="hljs-built_in">LOCALTIME</span>)) <span class="hljs-type">time</span> <span class="hljs-keyword">FROM</span> Arrive
+<span class="hljs-keyword">where</span> stationID<span class="hljs-operator">=</span>(<span class="hljs-keyword">select</span> id <span class="hljs-keyword">from</span> station <span class="hljs-keyword">where</span> name<span class="hljs-operator">=</span><span class="hljs-string">&#x27;三坝&#x27;</span>) 
+<span class="hljs-keyword">and</span> Direction<span class="hljs-operator">=</span><span class="hljs-number">1</span> <span class="hljs-keyword">and</span> <span class="hljs-type">time</span> <span class="hljs-operator">&gt;</span><span class="hljs-number">0</span> <span class="hljs-keyword">order</span> <span class="hljs-keyword">by</span> <span class="hljs-type">time</span> limit <span class="hljs-number">2</span>;
+</div></code></pre>
+<h4 id="%E7%94%A8%E6%88%B7%E4%B9%98%E8%BD%A6%E8%AE%B0%E5%BD%95%E6%9F%A5%E8%AF%A2" tabindex="-1">用户乘车记录查询</h4>
+<pre class='hljs'><code><div><span class="hljs-keyword">select</span><span class="hljs-operator">*</span><span class="hljs-keyword">from</span> Trip <span class="hljs-keyword">WHERE</span> id <span class="hljs-operator">=</span> <span class="hljs-number">1000</span>;
+</div></code></pre>
+<h4 id="%E7%94%A8%E6%88%B7%E4%BF%A1%E6%81%AF%E6%8F%92%E5%85%A5%E3%80%81%E5%88%A0%E9%99%A4%E3%80%81%E6%9F%A5%E8%AF%A2" tabindex="-1">用户信息插入、删除、查询</h4>
+<pre class='hljs'><code><div><span class="hljs-keyword">insert</span> <span class="hljs-keyword">into</span> Passenger (id,Name,Telephone,Citizen_cardID) <span class="hljs-keyword">values</span> (<span class="hljs-number">1000</span>,<span class="hljs-string">&#x27;test&#x27;</span>,<span class="hljs-string">&#x27;16789067890&#x27;</span>,<span class="hljs-string">&#x27;12346567&#x27;</span>);
+<span class="hljs-keyword">DELETE</span> <span class="hljs-keyword">FROM</span> Passenger <span class="hljs-keyword">WHERE</span> id <span class="hljs-operator">=</span> <span class="hljs-number">1000</span>;
+<span class="hljs-keyword">select</span><span class="hljs-operator">*</span><span class="hljs-keyword">from</span> Passenger <span class="hljs-keyword">WHERE</span> id <span class="hljs-operator">=</span> <span class="hljs-number">1000</span>;
+</div></code></pre>
+<h2 id="%E5%85%AD%E3%80%81%E9%99%84%E5%BD%95" tabindex="-1">六、附录</h2>
+<h3 id="%E5%B0%8F%E7%BB%84%E5%90%88%E4%BD%9C%E4%BF%A1%E6%81%AF" tabindex="-1">小组合作信息</h3>
+<p>钟璟文：总体架构、需求分析、逻辑设计、物理设计</p>
+<p>李烨：PPT制作、数据库应用部分、ER图绘制、概念设计</p>
+
+    </div>
+</body>
+</html>
